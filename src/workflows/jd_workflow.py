@@ -4,7 +4,7 @@ from src.utility.jd_utility import get_llms , get_jd_generate_prompt , get_jd_ev
 import os
 import json
 
-llm , evaluator_llm = get_llms()
+llm , evaluator_llm = get_llms(JDStatus)
 
 class JDWorkflow:
     def __init__(self):
@@ -14,7 +14,7 @@ class JDWorkflow:
         self.build_graph()
     
     def create_jd(self,state : JDState) -> JDState:
-        prompt = get_jd_generate_prompt(state['title'], state['requirements'], state['jd_history'][-1] if state['jd_history'] else None, state['feedback_history'][-1] if state['feedback_history'] else None)
+        prompt = get_jd_generate_prompt(state['title'], state['requirements'], state['company_name'],state['jd_history'][-1] if state['jd_history'] else None, state['feedback_history'][-1] if state['feedback_history'] else None)
         jd = self.llm.invoke(prompt)
         state['job_description'] = jd
         state['jd_history'].append(jd)
@@ -57,11 +57,12 @@ class JDWorkflow:
         self.workflow = self.graph.compile()
         return self.workflow
     
-    def run(self, title: str, requirements: dict) -> JDState:
+    def run(self, title: str, requirements: dict, company_name : str) -> JDState:
         initial_state : JDState = {
             "title" : title,
             "requirements": requirements,
-            "job_description": "",
+            "company_name": company_name,
+            "job_description" : "",
             "evaluation": "",
             "feedback_history": [],
             "jd_history": []
@@ -81,7 +82,8 @@ if __name__ == "__main__":
         "Job Type": "Full-time",
         "Salary": "Competitive, based on experience and skills"
     }
-    final_state = workflow.run(title, requirements)
+    company_name = "ABC infotech"
+    final_state = workflow.run(title, requirements, company_name)
     # print("Final Job Description:\n", final_state['job_description'].content)
     # print("Evaluation Status:", final_state['evaluation'])
     # print("Feedback History:", final_state['feedback_history'])
@@ -92,6 +94,7 @@ if __name__ == "__main__":
         "title": title,
         "requirements": requirements,
         "jd": final_state['job_description'].content,
+        "company_name" :company_name
     }
     with open(f"outputs/final_jd.json", "w") as f:
         json.dump(output, f, indent=4)

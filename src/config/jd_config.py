@@ -9,6 +9,7 @@ class JDStatus(BaseModel):
 class JDState(TypedDict):
     title : str
     requirements: dict
+    company_name : str
     job_description: str
     evaluation: Literal['Accepted', 'Revision']
     feedback_history: Annotated[list[str], add_messages]

@@ -3,7 +3,7 @@
     
     TASK:
     Create a detailed job description for the role of {title} with the following requirements:
-    {requirements}.
+    {requirements}.And the name of company is {company_name}
     
     Make sure to include:
     - Key Responsibilities
