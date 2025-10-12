@@ -12,9 +12,11 @@ from langchain_community.tools.gmail.utils import (
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
+from datetime import datetime, timedelta
+
 from src.utility.forms_utility import load_output , load_file
 from src.config.email_config import ChatbotState
-from src.utility.email_utility import get_send_email_prompt, create_fixed_draft_tool,create_fixed_get_message_tool ,create_fixed_search_tool , create_fixed_send_email_tool , create_fixed_get_thread_tool
+from src.utility.email_utility import get_interview_email_prompt, get_send_email_prompt, create_fixed_draft_tool,create_fixed_get_message_tool ,create_fixed_search_tool , create_fixed_send_email_tool , create_fixed_get_thread_tool
 # ---------------- Workflow Setup ---------------- #
 
 load_dotenv()
@@ -122,11 +124,39 @@ class GmailAgent:
             prompt = get_send_email_prompt(email , company_name, evaluation_results ,name , hr_name)
             self.run_agent(self.worflow , prompt , verbose = True )
     
-    def run(self):
+    def send_interview_email(self):
+        output = load_output()
+        emails = load_file(f"{output['title']}/candidates/emails.json")
+        details = load_file(f"{output['title']}/interview/meet_details.json")
+        company_name = output['company_name']
+        hr_name = "Suyash Adhikari"
+        start_time = datetime.fromisoformat(details['start_time'])
+        start_time_str = details['start_time']
+        duration =details['time_interval']
+        for email in emails:
+            prompt = get_interview_email_prompt(
+                email,
+                company_name,
+                output['title'],
+                start_time_str,
+                details['timeZone'],
+                str(duration),
+                details['meet_link'],
+                hr_name
+            )
+            start_time = start_time + timedelta(minutes=duration)
+            start_time_str = start_time.isoformat()
+            self.run_agent(self.worflow, prompt , verbose= True)
+
+
+    def run(self,interview :bool):
         self.setup_gmail_agent()
         self.create_workflow()
-        self.send_email()
+        if interview:
+            self.send_interview_email()
+        else:     
+            self.send_email()
 
 if __name__ == "__main__":
     gmail_agent = GmailAgent()
-    gmail_agent.run()
+    gmail_agent.run(interview= True)

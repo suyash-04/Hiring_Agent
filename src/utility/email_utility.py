@@ -158,3 +158,12 @@ def get_send_email_prompt(email:str , company_name: str , evaluation: str , name
 
 
 
+def get_interview_email_prompt(email:str , company_name: str , title: str , start_time : str , timezone :str ,duration :str , meet_link : str , hr_name : str) -> str:
+    with open(os.path.join("src", "prompts", "email","interview.txt"), "r") as f:
+        send_interview_email_prompt = f.read()
+    send_interview_email_prompt = send_interview_email_prompt.format(candidate_email = email , company_name = company_name , job_title = title,  hr_name = hr_name , interview_start_time = start_time , timezone = timezone , meeting_duration = duration ,meet_link = meet_link)
+
+    return send_interview_email_prompt
+
+
+
