@@ -8,21 +8,26 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.3)
 
-def get_llms():
+def get_llms(schema):
     llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.3)
-    evaluator_llm = llm.with_structured_output(JDStatus)
-    return llm , evaluator_llm
+    structured_llm = llm.with_structured_output(schema)
+    return llm , structured_llm
 
 
-def get_jd_generate_prompt(title: str, requirements: dict , previous_jd : str = None , previous_feedback : str = None) -> str:
+def get_jd_generate_prompt(title: str, requirements: dict , company_name :str , previous_jd : str = None , previous_feedback : str = None) -> str:
     with open(os.path.join("src", "prompts", "jd","jd_generation.txt"), "r") as f:
         jd_generate_prompt = f.read()
-    jd_generate_prompt = jd_generate_prompt.format(title=title, requirements=requirements, previous_jd=previous_jd if previous_jd else "N/A", previous_feedback=previous_feedback if previous_feedback else "N/A")
+    jd_generate_prompt = jd_generate_prompt.format(title=title, requirements=requirements, company_name= company_name, previous_jd=previous_jd if previous_jd else "N/A", previous_feedback=previous_feedback if previous_feedback else "N/A")
 
     return jd_generate_prompt
 
+def get_jd_improvise_prompt(jd: str, requirements: dict , company_name :str , previous_jd : str = None , previous_feedback : str = None) -> str:
+    with open(os.path.join("src", "prompts", "jd","jd_improvise.txt"), "r") as f:
+        jd_improvise_prompt = f.read()
+    jd_improvise_prompt = jd_improvise_prompt.format(jd=jd , requirements=requirements, company_name= company_name, previous_jd=previous_jd if previous_jd else "N/A", previous_feedback=previous_feedback if previous_feedback else "N/A")
+
+    return jd_improvise_prompt
 
 def get_jd_evaluation_prompt(requirements: dict , job_description : str) -> str:
     with open(os.path.join("src", "prompts", "jd","jd_evaluation.txt"), "r") as f:
@@ -37,4 +42,3 @@ def get_jd_feedback_prompt(requirements: dict , job_description : str ) -> str:
     jd_feedback_prompt = jd_feedback_prompt.format(requirements=requirements, jd=job_description)
 
     return jd_feedback_prompt
-
