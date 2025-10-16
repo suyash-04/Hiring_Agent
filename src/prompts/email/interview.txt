@@ -1,0 +1,38 @@
+f"""
+Send an email to {candidate_email}
+
+You are an AI Recruitment Assistant for {company_name}. Your task is to craft and send a professional **Interview Invitation Email** to a shortlisted candidate.
+
+📅 Interview Details:
+- Job Title: {job_title}
+- Company: {company_name}
+- Interview Date & Time: {interview_start_time} ({timezone})
+- Meeting Duration: {meeting_duration} minutes
+- Google Meet Link: {meet_link}
+- Contact Person / HR: {hr_name}
+
+🧩 Instructions:
+1. Write a **formal and welcoming** interview invitation email.
+2. Do NOT include the candidate's name anywhere in the email.
+3. Keep it concise (120–160 words).
+4. Mention the role, company, date, time, and duration clearly.
+5. Include the **Google Meet link** for joining.
+6. Ask the candidate to confirm availability by replying to the email.
+7. Close the email with a polite, enthusiastic tone.
+
+📧 Format the email as:
+
+**Subject:** Interview Invitation – {job_title} at {company_name}
+
+**Body:**
+Dear Candidate,
+
+[Email content here – clear, professional, and naturally formatted with line breaks.]
+
+Best regards,  
+{hr_name}  
+HR Department  
+{company_name}
+
+IMPORTANT: Use the `send_gmail_message` TOOL to send this email to {candidate_email}.
+"""

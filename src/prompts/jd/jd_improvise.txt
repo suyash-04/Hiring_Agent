@@ -28,5 +28,5 @@ Provide a revised, fully rewritten job description that is inclusive, attractive
     Along with the feedback: {previous_feedback}
 
 
-Do not stricly include any extra message like "Here is your improvised jd" , just strictly on the jd, and Dont include sentences like "Apply at this link" in the jd
+Do not stricly include any extra message like "Here is your improvised jd" , just strictly on the jd,  include sentences like "Apply at this link along with the form_link " same as from previous jd
 """
