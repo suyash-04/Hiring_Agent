@@ -4,10 +4,10 @@ from src.utility.jd_utility import get_llms , get_jd_improvise_prompt, get_jd_ev
 from src.utility.forms_utility import load_output
 import os
 import json
-
+import argparse
 llm , evaluator_llm = get_llms(JDStatus)
 
-class JDWorkflow:
+class JDImproWorkflow:
     def __init__(self):
         self.graph = StateGraph(JDState)
         self.llm = llm
@@ -70,26 +70,32 @@ class JDWorkflow:
         }
         
         final_state = self.workflow.invoke(initial_state)
-        return final_state
-
-if __name__ == "__main__":
-    workflow = JDWorkflow()
-    data = load_output()
-    title = data['title']
-    requirements = data['requirements']
-    jd = data['jd']
-    company_name = "ABC infotech"
-    final_state = workflow.run(title, requirements, company_name,jd)
-    # print("Final Job Description:\n", final_state['job_description'].content)
-    # print("Evaluation Status:", final_state['evaluation'])
-    # print("Feedback History:", final_state['feedback_history'])
-    # print("JD History:", final_state['jd_history'])
-
-    os.makedirs(f"outputs/", exist_ok=True)
-    output = {
+        output = {
         "title": title,
         "requirements": requirements,
         "jd": final_state['job_description'].content,
-    }
-    with open(f"outputs/final_jd1.json", "w") as f:
-        json.dump(output, f, indent=4)
+        "company_name" :company_name
+        }
+        self.store_finalstate(output)
+
+        return output
+    
+    
+
+    def store_finalstate(self,output):
+        os.makedirs(f"{output['title']}/outputs/", exist_ok=True)
+        with open(f"{output['title']}/outputs/final_jd1.json", "w") as f:
+          json.dump(output, f, indent=4)
+
+
+# if __name__ == "__main__":
+#     parser = argparse.ArgumentParser(description="Run Response Collection Workflow")
+#     parser.add_argument("--title", required=True, help="Job title to process responses for")
+#     args = parser.parse_args()
+#     title = args.title
+#     data = load_output(title)
+#     workflow = JDWorkflow()
+#     requirements = data['requirements']
+#     jd = data['jd']
+#     company_name = data['company_name']
+#     output = workflow.run(title, requirements, company_name,jd)

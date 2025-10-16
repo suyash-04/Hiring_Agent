@@ -6,8 +6,9 @@ from src.utility.forms_utility import store_data,load_output
 import os 
 
 class InterviewCandidates:
-    def __init__(self):
+    def __init__(self,title):
         self.email_list = []
+        self.title = title
 
         
     def get_emails_with_subject_ready_for_interview(self):
@@ -43,8 +44,8 @@ class InterviewCandidates:
             self.email_list.append(email)
         
     def store_emails(self):
-        output = load_output()
-        os.makedirs(f"{output['title']}/candidates/")
+        output = load_output(self.title)
+        os.makedirs(f"{output['title']}/candidates/",exist_ok= True)
         store_data(self.email_list , f"{output['title']}/candidates/emails.json")
 
 
@@ -52,6 +53,6 @@ class InterviewCandidates:
         self.get_emails_with_subject_ready_for_interview()
         self.store_emails()
 
-if __name__ == "__main__":
-    candidates = InterviewCandidates()
-    candidates.run()
+# if __name__ == "__main__":
+#     candidates = InterviewCandidates()
+#     candidates.run()

@@ -3,6 +3,7 @@ from src.config.jd_config import JDState , JDStatus
 from src.utility.jd_utility import get_llms , get_jd_generate_prompt , get_jd_evaluation_prompt , get_jd_feedback_prompt
 import os
 import json
+from src.utility.forms_utility import store_data
 
 llm , evaluator_llm = get_llms(JDStatus)
 
@@ -69,32 +70,38 @@ class JDWorkflow:
         }
         
         final_state = self.workflow.invoke(initial_state)
-        return final_state
-
-if __name__ == "__main__":
-    workflow = JDWorkflow()
-    title = "AI engineer Trainee"
-    requirements = {
-        "Experience": "Fresher or 1 year experience",
-        "Skills": ["Python", "Machine Learning", "Deep Learning", "NLP", "Computer Vision"],
-        "Education": "B.Tech in Computer Science or related field",
-        "Location": "Remote",
-        "Job Type": "Full-time",
-        "Salary": "Competitive, based on experience and skills"
-    }
-    company_name = "ABC infotech"
-    final_state = workflow.run(title, requirements, company_name)
-    # print("Final Job Description:\n", final_state['job_description'].content)
-    # print("Evaluation Status:", final_state['evaluation'])
-    # print("Feedback History:", final_state['feedback_history'])
-    # print("JD History:", final_state['jd_history'])
-
-    os.makedirs(f"outputs/", exist_ok=True)
-    output = {
+        output = {
         "title": title,
         "requirements": requirements,
         "jd": final_state['job_description'].content,
         "company_name" :company_name
-    }
-    with open(f"outputs/final_jd.json", "w") as f:
-        json.dump(output, f, indent=4)
+        }
+        self.store_finalstate(output)
+
+        return output
+    
+    def store_finalstate(self,output):
+        os.makedirs(f"{output['title']}/outputs/", exist_ok=True)
+        with open(f"{output['title']}/outputs/final_jd.json", "w") as f:
+          json.dump(output, f, indent=4)
+
+
+# if __name__ == "__main__":
+#     workflow = JDWorkflow()
+#     title = "AI engineer Trainee"
+#     requirements = {
+#         "Experience": "Fresher or 1 year experience",
+#         "Skills": ["Python", "Machine Learning", "Deep Learning", "NLP", "Computer Vision"],
+#         "Education": "B.Tech in Computer Science or related field",
+#         "Location": "Remote",
+#         "Job Type": "Full-time",
+#         "Salary": "Competitive, based on experience and skills"
+#     }
+#     company_name = "ABC infotech"
+#     output = workflow.run(title, requirements, company_name)
+#     # print("Final Job Description:\n", final_state['job_description'].content)
+#     # print("Evaluation Status:", final_state['evaluation'])
+#     # print("Feedback History:", final_state['feedback_history'])
+#     # print("JD History:", final_state['jd_history'])
+
+   

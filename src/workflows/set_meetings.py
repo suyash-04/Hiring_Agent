@@ -8,14 +8,14 @@ import os
 # Define required scopes
 SCOPES = ['https://www.googleapis.com/auth/calendar']
 
-def create_google_meet_event():
+def create_google_meet_event(title):
     # Authentication flow
     flow = InstalledAppFlow.from_client_secrets_file(
         'gmailcredentials.json', SCOPES)
     creds = flow.run_local_server(port=0)
 
     service = build('calendar', 'v3', credentials=creds)
-    output = load_output()
+    output = load_output(title)
     emails = load_file(f"{output['title']}/candidates/emails.json")
     kathmandu_tz = pytz.timezone("Asia/Kathmandu")
     start_time = datetime.now(kathmandu_tz).replace(hour=20, minute=0, second=0, microsecond=0) + timedelta(days=5)
@@ -67,7 +67,6 @@ def create_google_meet_event():
         'timeZone': 'Asia/Kathmandu'
 
     }
-    os.makedirs(f"{output['title']}/interview/")
+    os.makedirs(f"{output['title']}/interview/",exist_ok= True)
     file_path = f"{output['title']}/interview/meet_details.json"
     store_data(meet_details, file_path)
-create_google_meet_event()

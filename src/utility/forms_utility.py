@@ -2,8 +2,8 @@ import json
 import re
  
 
-def load_output():
-    file_path = "outputs/final_jd.json"
+def load_output(title):
+    file_path = f"{title}/outputs/final_jd.json"
     with open(file_path, 'r') as file:
         data = json.load(file)
     return data

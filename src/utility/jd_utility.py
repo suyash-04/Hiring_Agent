@@ -1,6 +1,6 @@
 
 import os
-
+from src.utility.forms_utility import store_data , load_output
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 from src.config.jd_config  import JDStatus 
@@ -42,3 +42,10 @@ def get_jd_feedback_prompt(requirements: dict , job_description : str ) -> str:
     jd_feedback_prompt = jd_feedback_prompt.format(requirements=requirements, jd=job_description)
 
     return jd_feedback_prompt
+
+def prepare_final_jd(title, link):
+    link_text = f"\nApply at: {link}"
+    output = load_output(title)
+    final_jd = output['jd'] + link_text
+    output['jd'] = final_jd
+    store_data(output , f"{title}/outputs/final_jd.json")

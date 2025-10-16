@@ -1,70 +1,63 @@
-from google_auth_oauthlib.flow import InstalledAppFlow
+from google.oauth2 import service_account
 from googleapiclient.discovery import build
-import requests
+from googleapiclient.http import MediaIoBaseDownload
 import os
-from src.config.form_config import get_scopes
-from src.utility.forms_utility import load_output
+import io
 
-def get_folder_id(service, parent_id, folder_name):
-    """Return the folder ID for a given name and parent folder."""
-    query = f"'{parent_id}' in parents and mimeType='application/vnd.google-apps.folder' and name='{folder_name}'"
-    results = service.files().list(q=query, fields="files(id, name)").execute()
-    folders = results.get("files", [])
-    return folders[0]["id"] if folders else None
+SERVICE_ACCOUNT_FILE = "service_account.json"
+SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 
-def download_resumes_from_drive(title):
-    # Authenticate
-    flow = InstalledAppFlow.from_client_secrets_file('credentials.json', get_scopes())
-    creds = flow.run_local_server(port=0)
+def get_folder_id_by_name(drive_service, folder_name, parent_id=None):
+    query = f"mimeType='application/vnd.google-apps.folder' and name='{folder_name}'"
+    if parent_id:
+        query += f" and '{parent_id}' in parents"
+    results = drive_service.files().list(q=query, fields="files(id, name)").execute()
+    folders = results.get('files', [])
+    if not folders:
+        raise ValueError(f"Folder '{folder_name}' not found.")
+    return folders[0]['id']
+
+def download_resumes(job_title):
+    creds = service_account.Credentials.from_service_account_file(
+        SERVICE_ACCOUNT_FILE, scopes=SCOPES
+    )
     drive_service = build('drive', 'v3', credentials=creds)
 
-    # Step 1: Find root folder ("My Drive")
-    root_id = "root"
+    folder_name = "Upload Your Resume (File Responses)"  # ✅ correct name
+    parent_folder_name = f"Application Form for {job_title} (File Responses)"
+    save_folder = f"{job_title}/resumes"
 
-    # Step 2: Locate "Application Form for {title} (File Responses)"
-    app_form_folder_name = f"Application Form for {title} (File Responses)"
-    app_form_folder_id = get_folder_id(drive_service, root_id, app_form_folder_name)
-    if not app_form_folder_id:
-        print(f"❌ Could not find folder: {app_form_folder_name}")
-        return
+    # Get parent folder ID
+    parent_id = get_folder_id_by_name(drive_service, parent_folder_name)
 
-    # Step 3: Locate "Upload Your Resume (File Responses)" inside it
-    resume_folder_name = "Upload Your Resume (File Responses)"
-    resume_folder_id = get_folder_id(drive_service, app_form_folder_id, resume_folder_name)
-    if not resume_folder_id:
-        print(f"❌ Could not find subfolder: {resume_folder_name}")
-        return
+    # Get target folder ID
+    folder_id = get_folder_id_by_name(drive_service, folder_name, parent_id)
 
-    # Step 4: List all PDF files in the resume folder
-    query = f"'{resume_folder_id}' in parents and mimeType='application/pdf'"
+    os.makedirs(save_folder, exist_ok=True)
+
+    # List all PDFs in folder
+    query = f"'{folder_id}' in parents and mimeType='application/pdf'"
     results = drive_service.files().list(q=query, fields="files(id, name)").execute()
-    files = results.get("files", [])
+    files = results.get('files', [])
 
     if not files:
-        print("❌ No PDF files found in the folder.")
+        print(f"No PDF files found in folder '{folder_name}'.")
         return
 
-    print(f"📂 Found {len(files)} PDF file(s) in '{resume_folder_name}'.\n")
-
-    # Step 5: Download all files locally
-    os.makedirs(f"{title}/resumes", exist_ok=True)
     for file in files:
-        file_id = file["id"]
-        file_name = file["name"]
-        print(f"⬇️  Downloading: {file_name}")
+        file_id = file['id']
+        file_name = file['name']
+        file_path = os.path.join(save_folder, file_name)
 
-        request = requests.get(
-            f"https://www.googleapis.com/drive/v3/files/{file_id}?alt=media",
-            headers={"Authorization": f"Bearer {creds.token}"}
-        )
+        request = drive_service.files().get_media(fileId=file_id)
+        fh = io.FileIO(file_path, 'wb')
+        downloader = MediaIoBaseDownload(fh, request)
+        done = False
+        while not done:
+            status, done = downloader.next_chunk()
+            if status:
+                print(f"Downloading {file_name}: {int(status.progress() * 100)}%")
+        print(f"✅ File downloaded: {file_path}")
 
-        file_path = os.path.join(f"{title}/resumes", file_name)
-        with open(file_path, "wb") as f:
-            f.write(request.content)
-        print(f"✅ Saved: {file_path}\n")
-
-
-if __name__ == "__main__":
-    data = load_output()
-    title = data['title']
-    download_resumes_from_drive(title)
+# # Usage
+# download_resumes("AI engineer Trainee")
