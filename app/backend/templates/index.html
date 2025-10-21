@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Job Description</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        input, textarea, button { display: block; margin-top: 10px; width: 300px; padding: 8px; }
+        button { width: auto; cursor: pointer; }
+        .output { margin-top: 20px; border: 1px solid #ddd; padding: 15px; border-radius: 8px; background-color: #fafafa; }
+        .status { color: #555; margin-top: 10px; font-style: italic; }
+        .markdown h1, h2, h3 { color: #222; }
+        .markdown ul { margin-left: 20px; }
+        .markdown hr { border: none; border-top: 1px solid #ccc; margin: 10px 0; }
+        #instructions { margin-top: 20px; border: 1px dashed #aaa; padding: 10px; display:none; background:#fdfdfd; }
+        #sendInterviewBtn { display:none; margin-top: 10px; }
+        #interviewResult { margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<h1>Create Job Description</h1>
+
+<form id="jobForm">
+    <label>Job Title:</label>
+    <input type="text" id="title" name="title" required>
+
+    <label>Requirements (JSON format):</label>
+    <textarea id="requirements" name="requirements" placeholder='{"skill": "Python"}'></textarea>
+
+    <label>Company Name:</label>
+    <input type="text" id="company_name" name="company_name">
+
+    <button type="submit">Create JD</button>
+</form>
+
+<div id="outputContainer" class="output" style="display:none;">
+    <h3>Job Output:</h3>
+    <div id="jobOutput" class="markdown"></div>
+
+    <div id="instructions">
+        <h4>Instructions:</h4>
+        <ol>
+            <li>Manually add a "Upload Your Resume" file upload question to the Google Form.</li>
+            <li>Link the form responses to a Google Sheet.</li>
+            <li>Share both the Google Sheet and the folder containing the form responses with your service account.</li>
+        </ol>
+        <button id="doneBtn">Done</button>
+    </div>
+
+    <div id="countSection" style="display:none; margin-top:15px;">
+        <button id="countBtn">Count Responses</button>
+        <p id="responseCount"></p>
+
+        <div id="actionButtons" style="display:none; margin-top:10px;">
+            <button id="proceedBtn">Proceed</button>
+            <button id="improviseBtn">JD Improvise</button>
+        </div>
+    </div>
+
+    <button id="sendInterviewBtn">Send Interview</button>
+    <div id="interviewResult"></div>
+
+    <p id="statusMessage" class="status"></p>
+</div>
+
+<script>
+const form = document.getElementById('jobForm');
+const outputDiv = document.getElementById('outputContainer');
+const jobOutput = document.getElementById('jobOutput');
+const instructionsDiv = document.getElementById('instructions');
+const doneBtn = document.getElementById('doneBtn');
+const countSection = document.getElementById('countSection');
+const countBtn = document.getElementById('countBtn');
+const responseCount = document.getElementById('responseCount');
+const actionButtons = document.getElementById('actionButtons');
+const proceedBtn = document.getElementById('proceedBtn');
+const improviseBtn = document.getElementById('improviseBtn');
+const statusMessage = document.getElementById('statusMessage');
+const sendInterviewBtn = document.getElementById('sendInterviewBtn');
+const interviewResult = document.getElementById('interviewResult');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('title').value;
+    const company_name = document.getElementById('company_name').value;
+    let requirements = document.getElementById('requirements').value;
+    try { requirements = requirements ? JSON.parse(requirements) : null; } 
+    catch { alert("Requirements must be valid JSON!"); return; }
+
+    statusMessage.textContent = "Creating job description...";
+    outputDiv.style.display = "block";
+    jobOutput.innerHTML = "";
+    instructionsDiv.style.display = "none";
+    countSection.style.display = "none";
+    actionButtons.style.display = "none";
+    responseCount.textContent = "";
+    sendInterviewBtn.style.display = "none";
+    interviewResult.textContent = "";
+
+    try {
+        const res = await fetch('/api/create_job', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title, company_name, requirements})
+        });
+        const result = await res.json();
+        if (!res.ok) { statusMessage.textContent=""; alert(result.detail || "Error creating JD"); return; }
+
+        const outputRes = await fetch(`/api/job_output?title=${encodeURIComponent(title)}`);
+        const outputData = await outputRes.json();
+        if (outputData.status === "ok") {
+            jobOutput.innerHTML = marked.parse(outputData.output);
+            statusMessage.textContent = "Job description created successfully!";
+            instructionsDiv.style.display = "block";
+        } else { statusMessage.textContent=""; alert("Error fetching job output"); }
+    } catch { statusMessage.textContent=""; alert("Error connecting to backend."); }
+});
+
+doneBtn.addEventListener('click', () => {
+    instructionsDiv.style.display = "none";
+    countSection.style.display = "block";
+});
+
+countBtn.addEventListener('click', async () => {
+    const title = document.getElementById('title').value;
+    const company_name = document.getElementById('company_name').value;
+    let requirements = document.getElementById('requirements').value;
+    try { requirements = requirements ? JSON.parse(requirements) : null; } catch { requirements = null; }
+
+    responseCount.textContent = "";
+    statusMessage.textContent = "Counting responses...";
+
+    try {
+        const res = await fetch('/api/count_responses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, company_name, requirements })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            const count = data.output?.response_count ?? 0;
+            responseCount.textContent = `Number of Responses: ${count}`;
+            statusMessage.textContent = "Response count fetched successfully!";
+            actionButtons.style.display = "block";
+            countBtn.style.display = "none"; // hide after completion
+        } else {
+            responseCount.textContent = "";
+            statusMessage.textContent = "Error counting responses: " + (data.detail || "Something went wrong");
+        }
+    } catch { responseCount.textContent=""; statusMessage.textContent="Error connecting to backend."; }
+});
+
+proceedBtn.addEventListener('click', async () => {
+    const title = document.getElementById('title').value;
+    const company_name = document.getElementById('company_name').value;
+    let requirements = document.getElementById('requirements').value;
+    try { requirements = requirements ? JSON.parse(requirements) : null; } catch { requirements = null; }
+
+    statusMessage.textContent = "Evaluating and sending emails to shortlisted candidates...";
+    try {
+        const res = await fetch('/api/proceed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, company_name, requirements })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            statusMessage.textContent = "Gmail sent successfully!";
+            sendInterviewBtn.style.display = "block";
+            proceedBtn.style.display = "none"; // hide after success
+            improviseBtn.style.display = "none"; // hide JD improvise
+            actionButtons.style.display = "none"; // hide container
+        } else {
+            statusMessage.textContent = "Error: " + (data.detail || "Something went wrong");
+        }
+    } catch { statusMessage.textContent="Error connecting to backend."; }
+});
+
+improviseBtn.addEventListener('click', async () => {
+    const title = document.getElementById('title').value;
+    const company_name = document.getElementById('company_name').value;
+    let requirements = document.getElementById('requirements').value;
+    try { requirements = requirements ? JSON.parse(requirements) : null; } catch { requirements = null; }
+
+    statusMessage.textContent = "Improvising JD...";
+
+    try {
+        const res = await fetch('/api/jd_improvise', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title, company_name, requirements})
+        });
+        const result = await res.json();
+        if (!res.ok) { statusMessage.textContent=""; alert(result.detail || "Error improvising JD"); return; }
+
+        const outputRes = await fetch(`/api/job_output?title=${encodeURIComponent(title)}`);
+        const outputData = await outputRes.json();
+        if (outputData.status === "ok") {
+            jobOutput.innerHTML = `<strong>Improvised JD:</strong><br>` + marked.parse(outputData.output);
+            actionButtons.style.display = "none";
+            countSection.style.display = "block";
+            countBtn.style.display = "none"; // hide count after improvise
+            statusMessage.textContent = "JD improvised successfully!";
+        } else { statusMessage.textContent = "Error fetching improvised JD."; }
+    } catch { statusMessage.textContent = "Error connecting to backend."; }
+});
+
+sendInterviewBtn.addEventListener('click', async () => {
+    const title = document.getElementById('title').value;
+    const company_name = document.getElementById('company_name').value;
+    let requirements = document.getElementById('requirements').value;
+    try { requirements = requirements ? JSON.parse(requirements) : null; } catch { requirements = null; }
+
+    statusMessage.textContent = "Sending interview links...";
+    interviewResult.textContent = "";
+    try {
+        const res = await fetch('/api/send_interview', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ title, company_name, requirements })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === "ok") {
+            const emails = data.email_list.join(", ");
+            interviewResult.textContent = `Interview meeting links sent to the following candidates: ${emails}`;
+            statusMessage.textContent = "Interview emails sent successfully!";
+            sendInterviewBtn.style.display = "none";
+        } else {
+            statusMessage.textContent = "Error sending interview links: " + (data.detail || "Something went wrong");
+        }
+    } catch {
+        statusMessage.textContent = "Error connecting to backend.";
+    }
+});
+</script>
+</body>
+</html>
