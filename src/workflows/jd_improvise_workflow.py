@@ -84,7 +84,7 @@ class JDImproWorkflow:
 
     def store_finalstate(self,output):
         os.makedirs(f"{output['title']}/outputs/", exist_ok=True)
-        with open(f"{output['title']}/outputs/final_jd1.json", "w") as f:
+        with open(f"{output['title']}/outputs/final_jd.json", "w") as f:
           json.dump(output, f, indent=4)
 
 

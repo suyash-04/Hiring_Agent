@@ -44,7 +44,7 @@ def get_jd_feedback_prompt(requirements: dict , job_description : str ) -> str:
     return jd_feedback_prompt
 
 def prepare_final_jd(title, link):
-    link_text = f"\nApply at: {link}"
+    link_text = f"\n\nApply at: [Click here to apply]({link})"
     output = load_output(title)
     final_jd = output['jd'] + link_text
     output['jd'] = final_jd

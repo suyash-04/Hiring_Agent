@@ -90,7 +90,7 @@ class FormsWorkflow:
 
     def run_workflow(self, job_role, job_description=None):
         self.create_form(job_role, job_description)
-        self.add_upload_content()
+        # self.add_upload_content()
      
         self.store_form_details()
         return self.link

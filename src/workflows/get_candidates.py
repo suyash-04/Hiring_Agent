@@ -52,6 +52,7 @@ class InterviewCandidates:
     def run(self):
         self.get_emails_with_subject_ready_for_interview()
         self.store_emails()
+        return self.email_list
 
 # if __name__ == "__main__":
 #     candidates = InterviewCandidates()
