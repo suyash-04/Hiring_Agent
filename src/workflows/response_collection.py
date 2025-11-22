@@ -86,11 +86,11 @@ class ResponseWorkflow:
 SERVICE_ACCOUNT_FILE = "service_account.json"
 
 
-# if __name__ == "__main__":
-#     form_title = "AI engineer trainee"
-#     collector = ResponseWorkflow(get_scopes(), SERVICE_ACCOUNT_FILE , form_title)
-#     responses, total = collector.run()
-#     print(f"\n📊 Total Responses: {total}")
-#     print("📋 Sample Response:")
-#     if responses:
-#         print(responses[0])
+if __name__ == "__main__":
+    form_title = "AI Engineer Intern"
+    collector = ResponseWorkflow(get_scopes(), SERVICE_ACCOUNT_FILE , form_title)
+    responses, total = collector.run()
+    print(f"\n📊 Total Responses: {total}")
+    print("📋 Sample Response:")
+    if responses:
+        print(responses[0])
