@@ -54,6 +54,7 @@ class InterviewCandidates:
         self.store_emails()
         return self.email_list
 
-# if __name__ == "__main__":
-#     candidates = InterviewCandidates()
-#     candidates.run()
+if __name__ == "__main__":
+    candidates = InterviewCandidates(title = "AI Engineer Intern")
+    emails = candidates.run()
+    print(emails)

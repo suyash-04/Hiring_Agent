@@ -22,7 +22,7 @@ from src.utility.email_utility import get_interview_email_prompt, get_send_email
 load_dotenv()
 class GmailAgent:
     def __init__(self,title):
-        self.llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash-exp", temperature=0)
+        self.llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0)
         self.worflow = None
         self.llm_with_tools = None
         self.tools = []
@@ -157,6 +157,6 @@ class GmailAgent:
         else:     
             self.send_email()
 
-# if __name__ == "__main__":
-#     gmail_agent = GmailAgent()
-#     gmail_agent.run(interview= True)
+if __name__ == "__main__":
+    gmail_agent = GmailAgent("AI Engineer Intern")
+    gmail_agent.run(interview=False)

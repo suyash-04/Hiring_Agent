@@ -8,7 +8,8 @@ def run_orchestrator(title: str,
                 count_responses :bool= False,
                 jd_improvise : bool = False,
                 proceed: bool= False,
-                send_interview :bool = False):
+                send_interview :bool = False,
+                get_details : bool =False):
     """Wrapper for orchestrate() to handle exceptions and output."""
     result = {"status": "ok"}
     try:
@@ -21,13 +22,16 @@ def run_orchestrator(title: str,
             count_responses=count_responses,
             jd_improvise= jd_improvise,
             proceed=proceed,
-            send_interview=send_interview
+            send_interview=send_interview,
+            get_details=get_details
         )
         if count_responses:
             result["output"] = output
         
         if send_interview:
             result['email_list'] = output
+        if get_details:
+            result['details'] = output
     except Exception as e:
         result = {"status": "error", "message": str(e)}
     return result

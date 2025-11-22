@@ -96,3 +96,18 @@ def send_interview(req: JobRequest):
                 raise HTTPException(status_code=500, detail=result["message"])
         return result
 
+
+@router.post("/get_details")
+def get_details(req :JobRequest):
+    try:
+        result = run_orchestrator(
+            req.title,
+            req.requirements,
+            req.company_name,
+            get_details= True
+        )
+        if result["status"] == "error":
+                raise HTTPException(status_code=500, detail=result["message"])
+        return result['details']
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

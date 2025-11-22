@@ -25,7 +25,8 @@ def orchestrate(title: str,
                 count_responses :bool= False,
                 jd_improvise : bool = False,
                 proceed: bool= False,
-                send_interview :bool = False):
+                send_interview :bool = False,
+                get_details : bool =False):
     ensure_dir(title)
     credential_file = "credentials.json"
     service_account_file = "service_account.json"
@@ -85,11 +86,17 @@ def orchestrate(title: str,
         gmail_agent.run(interview=True) 
         return email_list     
          
-         
+    if get_details:
+        candidates = load_file(f"{title}/candidates/emails.json")
+        meeting_details = load_file(f"{title}/interview/meet_details.json")
+        return {
+            "candidates": candidates,
+            "meeting_details": meeting_details
+        }
          
 
 if __name__ == "__main__":
-    title = "AI engineer Trainee"
+    title = "AI Engineer Intern"
     requirements = {
         "Experience": "Fresher or 1 year experience",
         "Skills": ["Python", "Machine Learning", "Deep Learning", "NLP", "Computer Vision"],
@@ -99,4 +106,9 @@ if __name__ == "__main__":
         "Salary": "Competitive, based on experience and skills"
     }
     company_name = "ABC infotech"
-    orchestrate(title , requirements , company_name )
+    # orchestrate(title , requirements= {"skill":"python"} , company_name= "ABC" , proceed= True)
+    orchestrate(title="AI Engineer Intern",
+    requirements={
+        "skill": "python"
+    }, 
+    company_name= "ABC", send_interview= True)
