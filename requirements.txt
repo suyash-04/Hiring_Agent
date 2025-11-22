@@ -1,0 +1,11 @@
+flask>=2.0
+langchain
+google-api-python-client
+google-auth
+google-auth-oauthlib
+pydantic
+python-dotenv
+langgraph
+langchain-community
+langchain-google-genai
+PyPDF2
