@@ -1,6 +1,6 @@
 from langgraph.graph import StateGraph , START , END
 from src.config.jd_config import JDState , JDStatus
-from src.utility.jd_utility import get_llms , get_jd_generate_prompt , get_jd_evaluation_prompt , get_jd_feedback_prompt
+from src.utility.jd_utility import get_llms , get_jd_generate_prompt , get_jd_evaluation_prompt , get_jd_feedback_prompt, parse_requirements_to_dict
 import os
 import json
 from src.utility.forms_utility import store_data
@@ -58,10 +58,13 @@ class JDWorkflow:
         self.workflow = self.graph.compile()
         return self.workflow
     
-    def run(self, title: str, requirements: dict, company_name : str) -> JDState:
+    def run(self, title: str, requirements: any, company_name : str) -> JDState:
+        # If requirements is a string (paragraph), parse it to a dict using LLM
+        structured_requirements = parse_requirements_to_dict(requirements)
+        
         initial_state : JDState = {
             "title" : title,
-            "requirements": requirements,
+            "requirements": structured_requirements,
             "company_name": company_name,
             "job_description" : "",
             "evaluation": "",
@@ -72,7 +75,7 @@ class JDWorkflow:
         final_state = self.workflow.invoke(initial_state)
         output = {
         "title": title,
-        "requirements": requirements,
+        "requirements": structured_requirements,
         "jd": final_state['job_description'].content,
         "company_name" :company_name
         }

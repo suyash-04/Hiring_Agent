@@ -28,21 +28,51 @@ def create_fixed_send_email_tool(api_resource):
     
     def send_email_wrapper(message: str, to: List[str], subject: str, 
                            cc: List[str] = None, bcc: List[str] = None) -> str:
-        """Send an email via Gmail with HTML formatting."""
-        html_message = "<p>" + message.replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
+        """Send an email via Gmail with professional HTML formatting."""
+        # Convert plain text newlines to professional HTML spacing
+        formatted_message = message.replace("\n\n", "</p><p style='margin-bottom: 1.5em;'>").replace("\n", "<br>")
+        
+        html_message = f"""
+        <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+                    line-height: 1.6; color: #2c3e50; max-width: 600px; 
+                    margin: 20px auto; padding: 30px; border: 1px solid #e1e8ed; 
+                    border-radius: 8px; background-color: #ffffff;
+                    box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <div style="margin-bottom: 25px; border-bottom: 2px solid #D4AF37; padding-bottom: 10px;">
+                <h2 style="color: #D4AF37; margin: 0; font-family: 'Georgia', serif;">Recruitment Services</h2>
+            </div>
+            <p style="margin-bottom: 1.5em;">{formatted_message}</p>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eeeeee; 
+                        font-size: 0.85em; color: #7f8c8d; text-align: center;">
+                <p>This is an automated message from our Recruitment Management System.</p>
+                <p>&copy; 2026 Recruitment AI Services</p>
+            </div>
+        </div>
+        """
 
+        print(f"📧 Attempting to send email to {to} with subject: {subject}")
+        
+        # We must NOT pass 'is_html' to the standard GmailSendMessage tool 
+        # as it's not in its schema and will cause a ValidationError.
+        # Instead, we send the HTML as the message. 
+        # NOTE: Many Gmail tools will treat this as plain text unless specifically patched.
         input_dict = {
             "message": html_message,
             "to": to,
-            "subject": subject,
-            "is_html": True
+            "subject": subject
         }
         if cc:
             input_dict["cc"] = cc
         if bcc:
             input_dict["bcc"] = bcc
         
-        return gmail_tool.run(input_dict)
+        try:
+            result = gmail_tool.run(input_dict)
+            print(f"✅ Email sent successfully to {to}")
+            return result
+        except Exception as e:
+            print(f"❌ Failed to send email to {to}: {str(e)}")
+            raise e
     
     return StructuredTool(
         name="send_gmail_message",
@@ -70,14 +100,18 @@ def create_fixed_draft_tool(api_resource):
         input_dict = {
             "message": html_message,
             "to": to,
-            "subject": subject,
-            "is_html": True
+            "subject": subject
         }
         if cc:
             input_dict["cc"] = cc
         if bcc:
             input_dict["bcc"] = bcc
-        return gmail_tool.run(input_dict)
+        
+        try:
+            return gmail_tool.run(input_dict)
+        except Exception as e:
+            print(f"❌ Failed to create draft: {str(e)}")
+            raise e
     
     return StructuredTool(
         name="create_gmail_draft",

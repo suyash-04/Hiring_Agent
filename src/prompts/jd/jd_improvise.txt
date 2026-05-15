@@ -1,4 +1,3 @@
-f"""
 You are a senior HR strategist specializing in talent attraction and inclusive hiring.
 
 TASK:
@@ -29,4 +28,3 @@ Provide a revised, fully rewritten job description that is inclusive, attractive
 
 
 Do not stricly include any extra message like "Here is your improvised jd" , just strictly on the jd,  include sentences like "Apply at this link along with the form_link " same as from previous jd
-"""

@@ -22,8 +22,8 @@ from src.utility.email_utility import get_interview_email_prompt, get_send_email
 load_dotenv()
 class GmailAgent:
     def __init__(self,title):
-        self.llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0)
-        self.worflow = None
+        self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0)
+        self.workflow = None
         self.llm_with_tools = None
         self.tools = []
         self.title = title
@@ -54,8 +54,13 @@ class GmailAgent:
         messages = state["messages"]
         print(f"\n{'='*50}")
         print(f"🤖 Chat Node: Processing {len(messages)} messages")
-        response = self.llm_with_tools.invoke(messages)
-        print(f"📨 Response type: {type(response).__name__}")
+        try:
+            response = self.llm_with_tools.invoke(messages)
+            print(f"📨 Response received: {type(response).__name__}")
+        except Exception as e:
+            print(f"❌ Error in LLM invoke: {str(e)}")
+            raise e
+
         if hasattr(response, "tool_calls") and response.tool_calls:
             print(f"🔧 Tool calls detected: {len(response.tool_calls)}")
             for tc in response.tool_calls:
@@ -76,7 +81,7 @@ class GmailAgent:
         graph.add_conditional_edges("chat_node", tools_condition)
         graph.add_edge("tools", "chat_node")
         
-        self.worflow=  graph.compile()
+        self.workflow = graph.compile()
         
 
 
@@ -86,7 +91,11 @@ class GmailAgent:
         
         
         initial_state = {'messages': [HumanMessage(content=user_message)]}
-        result = workflow.invoke(initial_state)
+        try:
+            result = workflow.invoke(initial_state)
+        except Exception as e:
+            print(f"❌ Error in workflow invoke: {str(e)}")
+            raise e
         
         # if verbose:
         #     print(f"\n{'='*60}")
@@ -122,7 +131,7 @@ class GmailAgent:
             name = evaluation['name']
             evaluation_results = evaluation["overall_evaluation"]
             prompt = get_send_email_prompt(email , company_name, evaluation_results ,name , hr_name)
-            self.run_agent(self.worflow , prompt , verbose = True )
+            self.run_agent(self.workflow , prompt , verbose = True )
     
     def send_interview_email(self):
         output = load_output(self.title)
@@ -146,7 +155,7 @@ class GmailAgent:
             )
             start_time = start_time + timedelta(minutes=duration)
             start_time_str = start_time.isoformat()
-            self.run_agent(self.worflow, prompt , verbose= True)
+            self.run_agent(self.workflow, prompt , verbose= True)
 
 
     def run(self,interview :bool):
@@ -160,3 +169,4 @@ class GmailAgent:
 if __name__ == "__main__":
     gmail_agent = GmailAgent("AI Engineer Intern")
     gmail_agent.run(interview=False)
+    

@@ -91,4 +91,5 @@ def download_resumes(job_title):
 
 
 # ----------- RUN -----------
-download_resumes("AI Engineer Intern")
+if __name__ == "__main__":
+    download_resumes("AI Engineer Intern")

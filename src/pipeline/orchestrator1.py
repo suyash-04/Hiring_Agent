@@ -7,10 +7,13 @@ from src.workflows.email_workflow import GmailAgent
 from src.workflows.get_candidates import InterviewCandidates
 from src.workflows.download_resumes import download_resumes
 from src.workflows.jd_improvise_workflow import JDImproWorkflow
+from src.workflows.fb_post import post_to_facebook
 
 from src.workflows.set_meetings import create_google_meet_event
 from src.utility.jd_utility import prepare_final_jd
 from src.utility.forms_utility import load_output , store_data , load_file
+
+
 from src.config.form_config import get_scopes
 def ensure_dir(path: str):
     os.makedirs(path, exist_ok=True)
@@ -18,7 +21,7 @@ def ensure_dir(path: str):
 
 
 def orchestrate(title: str,
-                requirements : dict=None,
+                requirements : any=None,
                 company_name :str =None,
                 create_jd : bool = False,
                 create_form :bool = False,
@@ -26,7 +29,8 @@ def orchestrate(title: str,
                 jd_improvise : bool = False,
                 proceed: bool= False,
                 send_interview :bool = False,
-                get_details : bool =False):
+                get_details : bool =False,
+                post_fb: bool = False):
     ensure_dir(title)
     credential_file = "credentials.json"
     service_account_file = "service_account.json"
@@ -37,6 +41,10 @@ def orchestrate(title: str,
 
     output = load_output(title)
     
+    if post_fb:
+        success = post_to_facebook(output['jd'])
+        return success
+
     if create_form:
         form_create = FormsWorkflow(get_scopes() , credential_file , title)
         form_link = form_create.run_workflow(title, output['jd'])
