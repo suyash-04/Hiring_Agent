@@ -1,7 +1,7 @@
 from src.pipeline.orchestrator1 import orchestrate
 from src.utility.forms_utility import load_output
 def run_orchestrator(title: str,
-                requirements : dict=None,
+                requirements : any=None,
                 company_name :str =None,
                 create_jd : bool = False,
                 create_form :bool = False,
@@ -9,7 +9,8 @@ def run_orchestrator(title: str,
                 jd_improvise : bool = False,
                 proceed: bool= False,
                 send_interview :bool = False,
-                get_details : bool =False):
+                get_details : bool =False,
+                post_fb: bool = False):
     """Wrapper for orchestrate() to handle exceptions and output."""
     result = {"status": "ok"}
     try:
@@ -23,7 +24,8 @@ def run_orchestrator(title: str,
             jd_improvise= jd_improvise,
             proceed=proceed,
             send_interview=send_interview,
-            get_details=get_details
+            get_details=get_details,
+            post_fb=post_fb
         )
         if count_responses:
             result["output"] = output
@@ -32,6 +34,8 @@ def run_orchestrator(title: str,
             result['email_list'] = output
         if get_details:
             result['details'] = output
+        if post_fb:
+            result['posted'] = output
     except Exception as e:
         result = {"status": "error", "message": str(e)}
     return result
