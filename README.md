@@ -1,12 +1,15 @@
 # Hiring AI Platform (v2.0)
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://hiring-agent-lovat.vercel.app)
+[![API Docs](https://img.shields.io/badge/API%20Docs-FastAPI-009688?logo=fastapi&logoColor=white)](https://hiring-agent-2832.onrender.com/docs)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Async-009688?logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-Agentic%20Workflows-1C3C3C)
 ![PostgreSQL pgvector](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![React 19 + TypeScript](https://img.shields.io/badge/React%2019-TypeScript-61DAFB?logo=react&logoColor=black)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
+> **Live App:** [hiring-agent-lovat.vercel.app](https://hiring-agent-lovat.vercel.app) · **API Docs:** [hiring-agent-2832.onrender.com/docs](https://hiring-agent-2832.onrender.com/docs) *(Render free tier cold-starts in ~30s on first request)*
 
 A production-grade **AI / Forward-Deployed Engineer (FDE) Hiring Platform** featuring bounded LangGraph JD & Rubric architecture, `pgvector` hybrid resume screening & semantic talent search, XML-sandboxed prompt-injection & blind-review guardrails, an AI Interview Copilot, Human-in-the-Loop (HITL) outreach approval over Gmail REST API / Resend, private 1-on-1 interview scheduling, Langfuse OTLP observability, and an automated golden-dataset AI evaluation harness.
 
