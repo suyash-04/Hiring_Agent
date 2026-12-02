@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/CompareCandidatesModal.tsx","./src/components/RubricEditorCard.tsx","./src/lib/api.ts","./src/pages/DashboardPage.tsx","./src/pages/JobWorkspacePage.tsx","./src/pages/LoginPage.tsx","./src/pages/PublicApplyPage.tsx","./src/pages/PublicSchedulePage.tsx","./src/types/api.ts"],"version":"5.9.3"}

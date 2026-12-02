@@ -212,3 +212,12 @@ service_account.json
 gmailcredentials1.json
 secondary.json
 token_calendar.json
+
+# Project runtime data & frontend builds
+data/
+*.db
+*.db-shm
+*.db-wal
+node_modules/
+frontend/dist/
+.env.local

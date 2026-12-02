@@ -1,0 +1,77 @@
+[project]
+name = "hiring-platform"
+version = "2.0.0"
+description = "Production AI/FDE Hiring Platform with LangGraph, pgvector hybrid screening, HITL workflows, and observability"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14.0",
+    "aiosqlite>=0.20.0",
+    "arq>=0.26.1",
+    "asyncpg>=0.30.0",
+    "bcrypt>=4.2.0",
+    "boto3>=1.35.0",
+    "email-validator>=2.2.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.28.0",
+    "icalendar>=6.1.0",
+    "langchain-core>=0.3.20",
+    "langgraph>=0.2.60",
+    "opentelemetry-api>=1.28.0",
+    "opentelemetry-sdk>=1.28.0",
+    "pgvector>=0.3.6",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "pyjwt>=2.10.0",
+    "pymupdf>=1.25.0",
+    "python-docx>=1.1.2",
+    "python-multipart>=0.0.18",
+    "redis>=5.2.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "sse-starlette>=2.2.0",
+    "structlog>=24.4.0",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[project.optional-dependencies]
+providers = [
+    "google-genai>=1.0.0",
+    "openai>=1.58.0",
+    "anthropic>=0.42.0",
+    "langfuse>=2.57.0",
+]
+dev = [
+    "mypy>=1.14.0",
+    "pytest>=8.3.4",
+    "pytest-asyncio>=0.25.0",
+    "respx>=0.22.0",
+    "ruff>=0.8.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B008"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["backend/tests", "evals"]
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
