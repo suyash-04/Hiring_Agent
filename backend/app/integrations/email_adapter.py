@@ -235,19 +235,23 @@ class GmailAPIEmailProvider:
         self.token_path = Path(settings.gmail_token_file)
 
     async def _get_access_token(self) -> str:
-        if not self.token_path.exists():
+        if self.settings.gmail_token_json:
+            token_data = json.loads(self.settings.gmail_token_json)
+            from_env = True
+        elif self.token_path.exists():
+            token_data = json.loads(self.token_path.read_text(encoding="utf-8"))
+            from_env = False
+        else:
             raise RuntimeError(
-                f"Gmail OAuth token file '{self.token_path}' not found. "
-                "Run: uv run python -m backend.scripts.auth_gmail"
+                f"Gmail OAuth token not configured (set GMAIL_TOKEN_JSON or provide '{self.token_path}')."
             )
-        token_data = json.loads(self.token_path.read_text(encoding="utf-8"))
         refresh_token = token_data.get("refresh_token")
         client_id = token_data.get("client_id")
         client_secret = token_data.get("client_secret")
 
         if not (refresh_token and client_id and client_secret):
             raise RuntimeError(
-                "Gmail token.json is missing refresh credentials. "
+                "Gmail token is missing refresh credentials. "
                 "Run: uv run python -m backend.scripts.auth_gmail"
             )
 
@@ -268,8 +272,9 @@ class GmailAPIEmailProvider:
                 )
             refreshed = resp.json()
             access_token = str(refreshed["access_token"])
-            token_data["token"] = access_token
-            self.token_path.write_text(json.dumps(token_data, indent=2), encoding="utf-8")
+            if not from_env:
+                token_data["token"] = access_token
+                self.token_path.write_text(json.dumps(token_data, indent=2), encoding="utf-8")
             return access_token
 
     async def send(

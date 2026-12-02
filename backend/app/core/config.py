@@ -81,6 +81,7 @@ class Settings(BaseSettings):
     email_provider: Literal["console", "smtp", "resend", "gmail_api"] = "console"
     email_from: str = "recruiting@hiringai.dev"
     gmail_token_file: str = "token.json"
+    gmail_token_json: str | None = None
     gmail_credentials_file: str = "gmailcredentials.json"
     smtp_host: str | None = None
     smtp_port: int = 587
