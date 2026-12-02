@@ -61,22 +61,20 @@ flowchart TB
 
 ## Product Walkthrough & Screenshots
 
-> Add your screenshots to [`docs/screenshots/`](docs/screenshots/README.md) to replace the placeholders below.
-
 ### 1. Recruiter Dashboard, AI Token Ledger & Compliance Audit Trail
-![Dashboard & Telemetry](docs/screenshots/01_dashboard_telemetry.png)
+![Dashboard & Telemetry](docs/screenshots/1.png)
 
 ### 2. LangGraph JD Architect & Interactive Weighted Rubric Editor
-![JD & Rubric Architect](docs/screenshots/02_jd_rubric_architect.png)
+![JD & Rubric Architect](docs/screenshots/2.png)
 
 ### 3. Hybrid Candidate Scorecards, Semantic Talent Search & AI Interview Copilot
-![Candidate Scorecard & AI Copilot](docs/screenshots/03_candidate_scorecard_copilot.png)
+![Candidate Scorecard & AI Copilot](docs/screenshots/3.png)
 
 ### 4. HITL Email Approval Outbox & Private 1:1 Interview Scheduler
-![HITL Outbox & 1:1 Interviews](docs/screenshots/04_hitl_outbox_interviews.png)
+![HITL Outbox & 1:1 Interviews](docs/screenshots/4.png)
 
 ### 5. Live Langfuse OpenTelemetry (OTLP) Trace Waterfall
-![Langfuse OTLP Traces](docs/screenshots/05_langfuse_traces.png)
+![Langfuse OTLP Traces](docs/screenshots/5.png)
 
 ---
 
