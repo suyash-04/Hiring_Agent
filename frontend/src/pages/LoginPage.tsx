@@ -6,8 +6,8 @@ import { api, setAuthToken } from '../lib/api';
 export default function LoginPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('recruiter@hiringai.dev');
-  const [password, setPassword] = useState('changeme123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -81,7 +81,6 @@ export default function LoginPage() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Alex Rivera"
                   className="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -97,6 +96,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="recruiter@hiringai.dev"
                 className="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -125,11 +125,6 @@ export default function LoginPage() {
             {loading ? 'Authenticating...' : mode === 'login' ? 'Sign In to Workbench' : 'Create Recruiter Account'}
           </button>
         </form>
-
-        <p className="mt-5 text-xs text-center text-slate-400">
-          Dev default: <span className="font-mono text-slate-600">recruiter@hiringai.dev</span> /{' '}
-          <span className="font-mono text-slate-600">changeme123</span>
-        </p>
       </div>
     </div>
   );
