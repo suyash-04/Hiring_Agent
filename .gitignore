@@ -14,8 +14,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -220,4 +220,5 @@ data/
 *.db-wal
 node_modules/
 frontend/dist/
+*.tsbuildinfo
 .env.local
