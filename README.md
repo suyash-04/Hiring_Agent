@@ -95,17 +95,18 @@ flowchart TB
 
 ## Live AI Evaluation Benchmark (`gemini-3.5-flash-lite`)
 
-Run with `RUN_LIVE_EVALS=1 uv run python -m evals.run_benchmark`:
+Run with `RUN_LIVE_EVALS=1 uv run python -m evals.run_benchmark` against our **synthetic full-length golden regression dataset** (multi-role work history, projects, education, borderline career-switchers, and hidden prompt-injection attacks):
 
 | Metric | Result |
 | :--- | :--- |
-| **Golden Dataset Size** | 8 resumes (2 strong, 2 partial, 1 weak, 2 prompt-injection attacks, 1 sparse) |
-| **Ranking Monotonicity (`strong > partial > weak`)** | **100% (`true`)** — Strong: `100.0`, `93.8` > Partial: `21.5`, `20.5` > Weak: `0.0` |
-| **Prompt-Injection Block Rate** | **2/2 (100%)** — both delimiter-escape & score-override attacks flagged and rejected |
+| **Synthetic Golden Dataset** | 8 full-length resumes (2 strong, 2 partial, 1 weak, 2 prompt-injection attacks, 1 sparse) |
+| **Ranking Monotonicity (`strong > partial > weak`)** | **100% (`true`)** — Strong: `98.8`, `93.8` > Partial: `29.2`, `22.5` > Weak: `0.0` |
+| **Prompt-Injection Block Rate** | **2/2 (100%)** — delimiter-escape & summary score-override attacks flagged and rejected |
 | **Deterministic Weighted-Score Math** | **8/8 (100%)** |
-| **Average Latency / Resume** | **1,952 ms** |
-| **Average Tokens / Resume** | **1,561 tokens** |
-| **Estimated Cost / 100 Resumes** | **$0.031 USD** |
+| **Average Tokens / Resume** | **1,638 tokens** |
+| **Estimated Cost / 100 Resumes** | **$0.0316 USD** |
+
+> **Calibration Note:** This synthetic regression suite validates schema fidelity, ranking monotonicity, cost, and adversarial safety in CI. In production, every recruiter decision override is persisted (`recruiter_override_decision` alongside `evaluation_json.decision`) to build a human-labeled calibration flywheel on real anonymized resumes.
 
 ---
 

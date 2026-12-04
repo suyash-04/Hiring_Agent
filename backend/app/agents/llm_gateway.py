@@ -281,7 +281,7 @@ class LLMGateway:
         temperature: float,
         json_schema: dict[str, Any] | None,
     ) -> tuple[str, int, int]:
-        max_retries = 3
+        max_retries = 5
         delay = 1.5
         last_exc: Exception | None = None
 
